@@ -1,0 +1,30 @@
+materia {
+    color 255,255,255
+    ambient 0.1
+    specular 0.9
+    shininess 200
+}
+
+materia {
+    color 255,0,0
+    ambient 0.1
+    specular 0.9
+    shininess 200.
+    reflective 0.5
+    transparency 0.1
+}
+
+materia {
+    color 0,255,0
+    ambient 0.1
+    specular 0.9
+    shininess 200.
+}
+
+materia {
+    color 0,0,255
+    ambient 0.1
+    specular 0.9
+    shininess 200.
+}
+

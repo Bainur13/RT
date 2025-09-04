@@ -1,0 +1,13 @@
+materia {
+    color 155,0,255
+    ambient 0.05
+    specular 1.0
+    shininess
+}
+
+materia {
+    color 155,155,155
+    ambient 0.1
+    specular 0.1
+    shininess 50.
+}

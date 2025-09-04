@@ -1,0 +1,35 @@
+# Materia are necessary at a beginning of a file if you want to 
+# configure an object.
+# Each materia have an ID from 0 to n_materia depending on their order
+# Necessary : color, ambient, specular, shininess
+# Unnecessary : reflective, transparency, refractive_index, Pattern
+# Example :
+# materia {
+#     color(r,g,b)
+#     ambient(0.0 to 1.0)
+#     specular(0.0 to 1.0)
+#     shininess(0. to 200.)
+#     reflective(0.0 to 1.0)
+#     transparency(0.0 to 1.0)
+#     refractive_index(0.0 to 1.0)
+#     pattern color_a(r,g,b) color_b(r,g,b) PatternType(Stripe, Square, Gradient, Ring, Perlin)
+# }
+
+
+# First line in the object file configure the size of window and image X Y
+# Every different data in an object must be separated by space
+# If multiple info required in data, its always separated by a comma
+# Empty line is fine
+# Colors r,g,b always between 0-255
+# 
+# The program require a camera to launch (C) - See belows for details -
+# 
+# Camera = C from(f32,f32,f32) to(f32,f32,f32) | example : "C 0,0,-8 0,1,1"
+# Light = L intensity(0.0 to 1.0) coord(f32,f32,f32) color(r,g,b) | example : "L 1.0 5,0,-12 52,255,255"
+# Sphere = sp coord(f32,f32,f32) scale(0.1 to 100.0) materia(id) | example : "sp 0,0,89 1.0 2"
+# Plan = pl coord(f32,f32,f32) orientation(0.0 to 1.0, 0.0 to 1.0, 0.0 to 1.0) materia(id) | example : "pl 100,100,0 0.5,0,0 1"
+# Cylinder = cy coord(f32, f32, f32) orientation(0.0 to 1.0, 0.0 to 1.0, 0.0 to 1.0) diameter(f32) height(f32) materia(id) | example : "co 0,0,0 0,0,0 5.0 5.0 1" 
+# Cone = co coord(f32, f32, f32) orientation(0.0 to 1.0, 0.0 to 1.0, 0.0 to 1.0) diameter(f32) height(f32) materia(id) | example : "co 0,0,0 0,0,0 5.0 5.0 1" 
+# Cube = cu coord(f32, f32, f32) orientation(0.0 to 1.0, 0.0 to 1.0, 0.0 to 1.0) scale(0.1 to 100.0) materia(id) | example : "cu 0,0,0 0,0,0 2.0 1"
+# tr = cu coord_p1(f32, f32, f32) coord_p2(f32, f32, f32) coord_p3(f32, f32, f32) materia(id) | example : "cu 0,0,0 0,0,0 5 1"
+
