@@ -126,7 +126,7 @@ impl Triangle {
 
     pub fn pattern_at(&self, pos: &Tuple, pat: &Pattern) -> Color {
         let obj_point = normalize(&(pos * &Matrix::identity().try_inversion()));
-        let pattern_p = normalize(&(&pat.mat.try_inversion() * &obj_point));
+        let pattern_p = &pat.mat.try_inversion() * &obj_point;
         match pat.t {
             Patterntype::Gradient => pat.gradient_at(&pattern_p),
             Patterntype::Square => pat.square_at(&pattern_p),

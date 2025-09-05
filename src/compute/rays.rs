@@ -65,7 +65,7 @@ impl Ray {
             return None;
         }
         let b = 2. * self.origin.x * self.direction.x + 2. * self.origin.z * self.direction.z;
-        let c = self.origin.x.powf(2.) + self.origin.z.powf(2.) - 1.;
+        let c = self.origin.x.powf(2.) + self.origin.z.powf(2.) - radius.powi(2);
         let res = b.powf(2.) - 4. * a * c;
         if res < 0. {
             return None;

@@ -39,7 +39,10 @@ fn parse_materia(mat_cont: String) -> Vec<Materia> {
                 "reflective" => mat.reflective = spl_spa[1].parse().unwrap(),                
                 "transparency" => mat.transparency = spl_spa[1].parse().unwrap(),
                 "refractive_index" => mat.refractive_index = spl_spa[1].parse().unwrap(),
-                "pattern" => mat.pattern = Pattern::create_pattern(spl_spa),
+                "pattern" => {
+                    mat.pattern = Pattern::create_pattern(spl_spa);
+                    mat.is_pattern = true;
+                },
                 "}" => {
                     i = j;
                     break;

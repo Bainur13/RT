@@ -49,20 +49,23 @@ impl Cone {
         let coord = point(coord_vec[0], coord_vec[1], coord_vec[2]);
         let orient = vector(orient_vec[0], orient_vec[1], orient_vec[2]);
 
+        // Ajout du scaling pour le radius et la hauteur
+        let scale = Matrix::scaling(radius, height / 2., radius);
         let rot_x = Matrix::rotation_x(orient.x);
         let rot_y = Matrix::rotation_y(orient.y);
         let rot_z = Matrix::rotation_z(orient.z);
         let trans = Matrix::translation(coord.x, coord.y, coord.z);
         
-        let matrix = &trans * &(&rot_z * &(&rot_y * &rot_x));
+        // Inclure le scaling dans la matrice de transformation
+        let matrix = &trans * &(&rot_z * &(&rot_y * &(&rot_x * &scale)));
             
         Self {
             mat: matrix,
             materia: mat_vec[id_materia].clone(),
-            min: coord_vec[1] - height / 2.,
-            max: coord_vec[1] + height / 2.,
+            min: -1.,       // Espace local unitaire
+            max: 1.,        // Espace local unitaire
             closed: true, 
-            radius: radius,
+            radius: 1.,     // Espace local unitaire
         }
     }
 
@@ -78,16 +81,25 @@ impl Cone {
     pub fn normal_at(&self, p: &Tuple) -> Tuple {
         let inverse = self.mat.try_inversion();
         let object_p = p * &inverse;
-        let object_normal: Tuple;
+        
+        let dist = object_p.x.powi(2) + object_p.z.powi(2);
 
-        if self.closed && (object_p.y >= (self.max - EPSILON)) {
-            object_normal = vector(0., 1., 0.);
-        } else if self.closed && (object_p.y <= (self.min + EPSILON)) {
-            object_normal = vector(0., -1., 0.);
-        } else {
-            let y = -(object_p.x.powi(2) + object_p.z.powi(2)).sqrt();
-            object_normal = vector(object_p.x, y, object_p.z);
+        if self.closed && (object_p.y >= self.max - EPSILON) && (dist <= object_p.y.abs().powi(2)) {
+            let object_normal = vector(0., 1., 0.);
+            let mut world_normal = &inverse.transpose() * &object_normal;
+            world_normal.w = 0.0;
+            return normalize(&world_normal);
+        } 
+        
+        if self.closed && (object_p.y <= self.min + EPSILON) && (dist <= object_p.y.abs().powi(2)) {
+            let object_normal = vector(0., -1., 0.);
+            let mut world_normal = &inverse.transpose() * &object_normal;
+            world_normal.w = 0.0;
+            return normalize(&world_normal);
         }
+        
+        // Normale sur la surface du cône
+        let object_normal = vector(object_p.x, -object_p.y.signum() * dist.sqrt(), object_p.z);
         let mut world_normal = &inverse.transpose() * &object_normal;
         world_normal.w = 0.0;
         normalize(&world_normal)
@@ -101,7 +113,7 @@ impl Cone {
 
     fn intersect_caps(&self, ray: &Ray, vec_intersec: &mut Vec<Intersection>) {
         if !self.closed || ray.direction.y.abs() < EPSILON {
-            return;
+        return;
         }
         let mut t = (self.min - ray.origin.y) / ray.direction.y;
         if self.check_cap(ray, t, self.min) {
@@ -162,7 +174,7 @@ impl Cone {
 
     pub fn pattern_at(&self, pos: &Tuple, pat: &Pattern) -> Color {
         let obj_point = normalize(&(pos * &self.mat.try_inversion()));
-        let pattern_p = normalize(&(&pat.mat.try_inversion() * &obj_point));
+        let pattern_p = &pat.mat.try_inversion() * &obj_point;
         match pat.t {
             Patterntype::Gradient => pat.gradient_at(&pattern_p),
             Patterntype::Square => pat.square_at(&pattern_p),

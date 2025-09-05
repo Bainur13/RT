@@ -1,0 +1,78 @@
+materia {
+    color 255,100,100
+    ambient 0.1
+    specular 0.8
+    shininess 150
+}
+
+materia {
+    color 100,255,100
+    ambient 0.1
+    specular 0.7
+    shininess 120
+    pattern 100,100,255 255,100,255 1,0,0 0.1 Stripe
+}
+
+materia {
+    color 100,155,255
+    ambient 0.1
+    specular 0.9
+    shininess 200
+}
+
+materia {
+    color 255,255,100
+    ambient 0.2
+    specular 0.6
+    shininess 80
+}
+
+materia {
+    color 100,100,100
+    ambient 0.05          
+    specular 0.3        
+    shininess 10        
+    transparency 0.7     
+    refractive_index 1.33
+    reflective 0.4
+}
+
+materia {
+    color 155,155,155
+    ambient 0.1
+    specular 0.7
+    shininess 100
+}
+
+materia {
+    color 80,80,80
+    ambient 0.1
+    specular 0.8
+    shininess 180
+    reflective 0.01
+}
+
+materia {
+    color 255,155,25
+    ambient 0.1
+    specular 0.4
+    shininess 10
+    transparency 1.0
+    refractive_index 1.0
+}
+
+materia {
+    color 0,0,0
+    ambient 1.0
+    specular 0.4
+    shininess 10
+    transparency 0.9
+    refractive_index 1.0
+}
+
+materia {
+    color 10,100,40
+    ambient 1.0
+    specular 0.1
+    shininess 10
+}

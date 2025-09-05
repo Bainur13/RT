@@ -36,11 +36,11 @@ impl Pattern {
         }
     }
 
-    pub fn new(a: Color, b: Color, t: Patterntype) -> Self {
+    pub fn new(a: Color, b: Color, mat: Matrix, t: Patterntype) -> Self {
         Self {
             a: a,
             b: b,
-            mat: Matrix::identity(),
+            mat: mat,
             t: t,
         }
     }
@@ -48,7 +48,22 @@ impl Pattern {
     pub fn create_pattern(spl_spa: Vec<&str>) -> Pattern {
         let c1: Vec<i32> = spl_spa[1].split(",").map(|x| x.parse().unwrap()).collect();
         let c2: Vec<i32> = spl_spa[2].split(",").map(|x| x.parse().unwrap()).collect();
-        let pattern = match spl_spa[3] {
+        let orient_vec: Vec<f32> = spl_spa[3]
+            .split(",")
+            .map(|x| x.parse().unwrap())
+            .collect();
+        let scale_n : f32 = spl_spa[4].parse().unwrap();  
+        let orient = vector(orient_vec[0], orient_vec[1], orient_vec[2]);
+
+
+        let scale = Matrix::scaling(scale_n, 1., 1.);
+        let rot_x = Matrix::rotation_x(orient.x);
+        let rot_y = Matrix::rotation_y(orient.y);
+        let rot_z = Matrix::rotation_z(orient.z);
+
+        let matrix = &rot_z * &(&rot_y * &(&rot_x * &scale));
+
+        let pattern = match spl_spa[5] {
             "Stripe" => Patterntype::Stripe,
             "Perlin" => Patterntype::Perlin,
             "Gradient" => Patterntype::Gradient,
@@ -56,7 +71,7 @@ impl Pattern {
             "Square" => Patterntype::Square,
             _ => panic!("Invalid Pattern in parsing"),
         };
-        return Pattern::new(Color::new_vec(c1), Color::new_vec(c2), pattern);
+        return Pattern::new(Color::new_vec(c1), Color::new_vec(c2), matrix,pattern);
     }
 
     pub fn set_pattern_transform(&mut self, mat: &Matrix) {

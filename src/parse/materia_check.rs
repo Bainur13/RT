@@ -39,7 +39,7 @@ impl Check {
     fn check_pattern(&mut self, s: &str) -> bool {
         let spl_spa: Vec<&str> = s.split(" ").filter(|x| !x.is_empty()).collect();
 
-        if spl_spa.len() != 4 {
+        if spl_spa.len() != 6 {
             self.err = ErrorParsing::InvalidDataNumber;
             self.line = s.to_string();
             return false;
@@ -49,8 +49,18 @@ impl Check {
             self.line = s.to_string();
             return false;
         }
+        if !check_coord(spl_spa[3]) {
+            self.err = ErrorParsing::InvalidCoord;
+            self.line = s.to_string();
+            return false
+        }
+        if !check_float_range(spl_spa[4], 0.1, 100.) {
+            self.err = ErrorParsing::BadRange;
+            self.line = s.to_string();
+            return false
+        }
         let dic_pattern = ["Stripe", "Square", "Gradient", "Ring", "Perlin"];
-        if !dic_pattern.contains(&spl_spa[3]) {
+        if !dic_pattern.contains(&spl_spa[5]) {
             self.err = ErrorParsing::UnknownPattern;
             self.line = s.to_string();
             return false;
@@ -132,7 +142,7 @@ impl Check {
                     ),
                     "refractive_index" => self.error_setter(
                         splitted_content[j],
-                        check_float_range(spl_spa[1], 0.0, 1.0),
+                        check_float_range(spl_spa[1], 0.0, 5.0),
                         ErrorParsing::BadRange,
                     ),
                     "pattern" => self.check_pattern(splitted_content[j]),

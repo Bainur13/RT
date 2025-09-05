@@ -79,7 +79,7 @@ impl Materia {
     }
 
     pub fn set_pattern(&mut self, color1: Color, color2: Color, t: Patterntype) {
-        self.pattern = Pattern::new(color1, color2, t);
+        self.pattern = Pattern::new(color1, color2, Matrix::identity(), t);
         self.is_pattern = true;
     }
 
