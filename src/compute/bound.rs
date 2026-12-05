@@ -1,8 +1,8 @@
-use crate::maths::matrix::Matrix;
 use crate::compute::rays::*;
+use crate::maths::matrix::Matrix;
 use crate::maths::tuples::*;
-use crate::shapes::object::*;
 use crate::shapes::cube::*;
+use crate::shapes::object::*;
 use core::panic;
 
 pub struct BoundingBox {
@@ -36,7 +36,6 @@ impl BoundingBox {
     }
 
     pub fn point_in_box(&self, point: &Tuple) -> bool {
-
         // println!("point.x = {} and min.x = {} and max.x = {} | Computer result {}", point.x, self.min.x, self.max.x, (self.min.x..=self.max.x).contains(&point.x));
         // println!("point.y = {} and min.y = {} and may.y = {} | Computer result {}", point.y, self.min.y, self.max.y, (self.min.y..=self.max.y).contains(&point.y));
         // println!("point.z = {} and min.z = {} and maz.z = {} | Computer result = {}", point.z, self.min.z, self.max.z, (self.min.z..=self.max.z).contains(&point.z));
@@ -72,13 +71,9 @@ impl BoundingBox {
         let (ytmin, ytmax) = check_axis(ray.origin.y, ray.direction.y, self.min.y, self.max.y);
         let (ztmin, ztmax) = check_axis(ray.origin.z, ray.direction.z, self.min.z, self.max.z);
 
-
         let tmin = f32::max(f32::max(xtmin, ytmin), ztmin);
         let tmax = f32::min(f32::min(xtmax, ytmax), ztmax);
-        if tmin > tmax {
-            return false;
-        }
-        return true;
+        tmin <= tmax
     }
 
     pub fn test_shape() -> Self {
@@ -86,6 +81,12 @@ impl BoundingBox {
             min: point(-1., -1., -1.),
             max: point(1., 1., 1.),
         }
+    }
+}
+
+impl Default for BoundingBox {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -109,7 +110,7 @@ pub fn bound_of(obj: &Object) -> BoundingBox {
             bbox.add_point(t.p1.clone());
             bbox.add_point(t.p2.clone());
             bbox.add_point(t.p3.clone());
-            return bbox
+            return bbox;
         }
         Object::None => panic!("No bound available for inexistent object"),
     };

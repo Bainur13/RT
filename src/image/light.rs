@@ -23,12 +23,18 @@ impl Light {
     }
 
     pub fn create_light(s_splitted: Vec<&str>) -> Self {
-        let coord_vec : Vec<f32> = s_splitted[2].split(",").map(|x| x.parse().unwrap()).collect();
-        let color_vec : Vec<i32> = s_splitted[3].split(",").map(|x| x.parse().unwrap()).collect();
+        let coord_vec: Vec<f32> = s_splitted[2]
+            .split(",")
+            .map(|x| x.parse().unwrap())
+            .collect();
+        let color_vec: Vec<i32> = s_splitted[3]
+            .split(",")
+            .map(|x| x.parse().unwrap())
+            .collect();
 
         let coord = point(coord_vec[0], coord_vec[1], coord_vec[2]);
         let mut color = Color::new_vec(color_vec);
-        let intensity : f32 = s_splitted[1].parse().unwrap();
+        let intensity: f32 = s_splitted[1].parse().unwrap();
 
         color = &color * intensity;
         Self {
@@ -48,7 +54,7 @@ pub fn lightning(
     object: &Object,
 ) -> Color {
     let color = match materia.is_pattern {
-        true => materia.pattern.compute_pattern(&object, point),
+        true => materia.pattern.compute_pattern(object, point),
         false => materia.color.clone(),
     };
     let effective_color = &color * &light.intensity;
@@ -63,7 +69,7 @@ pub fn lightning(
     let diffuse = &(&effective_color * materia.diffuse) * light_dot_normal;
 
     let reflect_v = reflect(&(&light_v * -1.0), normal_v);
-    let reflect_dot_eye = dot(&reflect_v, eye_v); 
+    let reflect_dot_eye = dot(&reflect_v, eye_v);
 
     let specular = if reflect_dot_eye > 0. {
         let factor = reflect_dot_eye.powf(materia.shininess);
@@ -78,7 +84,7 @@ pub fn lightning(
 // Share of the light reaching the point: each object between the point and the light
 // lets through a fraction of the light equal to its transparency (opaque = 0).
 pub fn shadow_factor(world: &World, point: &Tuple, light: &Light) -> f32 {
-    let v = &light.position - &point;
+    let v = &light.position - point;
     let distance = magnitude(&v);
     let r = Ray::new(point.clone(), normalize(&v));
     let inter = r.intersect_world(world);
@@ -112,22 +118,22 @@ pub fn shade_hit(world: &World, comp: &Comp, remaining: u32) -> Color {
         // }
         let surface = &lightning(
             materia,
-            &light,
+            light,
             &comp.over_point,
             &comp.eyev,
             &comp.normalv,
             light_factor,
             &comp.object,
         );
-        final_color = &final_color + &surface;
+        final_color = &final_color + surface;
     }
     // Reflection and refraction do not depend on the lights: add them once, not once per light
     let reflected = reflected_color(world, comp, remaining);
     let refracted = refracted_color(world, comp, remaining);
     if materia.reflective > 0. && materia.transparency > 0. {
         let reflectance = schlick(comp);
-        final_color = &(&final_color + &(&reflected * reflectance))
-            + &(&refracted * (1.0 - reflectance));
+        final_color =
+            &(&final_color + &(&reflected * reflectance)) + &(&refracted * (1.0 - reflectance));
     } else {
         final_color = &(&final_color + &reflected) + &refracted;
     }
@@ -154,7 +160,7 @@ pub fn refracted_color(world: &World, comp: &Comp, remaining: u32) -> Color {
 pub fn reflected_color(world: &World, comp: &Comp, remaining: u32) -> Color {
     let reflection = comp.object.materia().reflective;
     let mut remain = remaining;
-    if reflection == 0. || remain <= 0 {
+    if reflection == 0. || remain == 0 {
         return Color::new(0., 0., 0.);
     };
     remain -= 1;
@@ -173,5 +179,5 @@ pub fn schlick(comp: &Comp) -> f32 {
         cos = (1. - sin2t).sqrt();
     }
     let r0 = ((comp.n1 - comp.n2) / (comp.n1 + comp.n2)).powf(2.0);
-    return r0 + (1. - r0) * (1. - cos).powf(5.);
+    r0 + (1. - r0) * (1. - cos).powf(5.)
 }

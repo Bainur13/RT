@@ -34,7 +34,7 @@ pub fn check_axis(origin: f32, direction: f32, min: f32, max: f32) -> (f32, f32)
     if tmin > tmax {
         swap(&mut tmin, &mut tmax);
     }
-    return (tmin, tmax);
+    (tmin, tmax)
 }
 
 impl Cube {
@@ -45,7 +45,7 @@ impl Cube {
         }
     }
 
-    pub fn create_cube(s_splitted: Vec<&str>, mat_vec: &Vec<Materia>) -> Self {
+    pub fn create_cube(s_splitted: Vec<&str>, mat_vec: &[Materia]) -> Self {
         let coord_vec: Vec<f32> = s_splitted[1]
             .split(",")
             .map(|x| x.parse().unwrap())
@@ -65,7 +65,7 @@ impl Cube {
         let rot_z = Matrix::rotation_z(orient.z);
         let trans = Matrix::translation(coord.x, coord.y, coord.z);
         let scale = Matrix::scaling(scale, scale, scale);
-        
+
         let matrix = &trans * &(&rot_z * &(&rot_y * &(&rot_x * &scale)));
 
         Self {
@@ -73,7 +73,6 @@ impl Cube {
             materia: mat_vec[id_materia].clone(),
         }
     }
-
 
     pub fn set_transform(&mut self, mat_transf: &Matrix) {
         self.mat = mat_transf * &(self.mat);
@@ -141,5 +140,11 @@ impl Cube {
             Patterntype::Ring => pat.ring_at(&pattern_p),
             Patterntype::Perlin => pat.perlin_at(&pattern_p),
         }
+    }
+}
+
+impl Default for Cube {
+    fn default() -> Self {
+        Self::new()
     }
 }

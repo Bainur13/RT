@@ -4,5 +4,5 @@ pub mod cylinder;
 pub mod object;
 pub mod plane;
 pub mod sphere;
-pub mod world;
 pub mod triangle;
+pub mod world;

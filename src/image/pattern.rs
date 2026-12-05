@@ -27,34 +27,16 @@ pub struct Pattern {
 }
 
 impl Pattern {
-    pub fn default() -> Self {
-        Self {
-            a: Color::new(0., 0., 0.),
-            b: Color::new(1.0, 1.0, 1.0),
-            mat: Matrix::identity(),
-            t: Patterntype::Stripe,
-        }
-    }
-
     pub fn new(a: Color, b: Color, mat: Matrix, t: Patterntype) -> Self {
-        Self {
-            a: a,
-            b: b,
-            mat: mat,
-            t: t,
-        }
+        Self { a, b, mat, t }
     }
 
     pub fn create_pattern(spl_spa: Vec<&str>) -> Pattern {
         let c1: Vec<i32> = spl_spa[1].split(",").map(|x| x.parse().unwrap()).collect();
         let c2: Vec<i32> = spl_spa[2].split(",").map(|x| x.parse().unwrap()).collect();
-        let orient_vec: Vec<f32> = spl_spa[3]
-            .split(",")
-            .map(|x| x.parse().unwrap())
-            .collect();
-        let scale_n : f32 = spl_spa[4].parse().unwrap();  
+        let orient_vec: Vec<f32> = spl_spa[3].split(",").map(|x| x.parse().unwrap()).collect();
+        let scale_n: f32 = spl_spa[4].parse().unwrap();
         let orient = vector(orient_vec[0], orient_vec[1], orient_vec[2]);
-
 
         let scale = Matrix::scaling(scale_n, 1., 1.);
         let rot_x = Matrix::rotation_x(orient.x);
@@ -71,7 +53,7 @@ impl Pattern {
             "Square" => Patterntype::Square,
             _ => panic!("Invalid Pattern in parsing"),
         };
-        return Pattern::new(Color::new_vec(c1), Color::new_vec(c2), matrix,pattern);
+        Pattern::new(Color::new_vec(c1), Color::new_vec(c2), matrix, pattern)
     }
 
     pub fn set_pattern_transform(&mut self, mat: &Matrix) {
@@ -134,5 +116,16 @@ impl Pattern {
         let g = self.a.g + (self.b.g - self.a.g) * t;
         let b = self.a.b + (self.b.b - self.a.b) * t;
         Color::new(r, g, b)
+    }
+}
+
+impl Default for Pattern {
+    fn default() -> Self {
+        Self {
+            a: Color::new(0., 0., 0.),
+            b: Color::new(1.0, 1.0, 1.0),
+            mat: Matrix::identity(),
+            t: Patterntype::Stripe,
+        }
     }
 }

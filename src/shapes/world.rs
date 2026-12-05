@@ -1,8 +1,8 @@
+use crate::image::camera::*;
 use crate::image::colors::*;
 use crate::image::light::*;
 use crate::maths::matrix::*;
 use crate::maths::tuples::*;
-use crate::image::camera::*;
 use crate::shapes::object::*;
 use crate::shapes::sphere::*;
 
@@ -26,8 +26,10 @@ impl World {
             camera: Camera::default(),
         }
     }
+}
 
-    pub fn default() -> Self {
+impl Default for World {
+    fn default() -> Self {
         let new_light = Light {
             intensity: Color {
                 r: 1.0,
@@ -48,9 +50,7 @@ impl World {
         let mut sphere2 = Sphere::new();
         sphere2.set_transform(&Matrix::scaling(0.5, 0.5, 0.5));
 
-        let mut obj_vec = Vec::new();
-        obj_vec.push(Object::Sphere(sphere1));
-        obj_vec.push(Object::Sphere(sphere2));
+        let obj_vec = vec![Object::Sphere(sphere1), Object::Sphere(sphere2)];
 
         Self {
             lights: vec![new_light],

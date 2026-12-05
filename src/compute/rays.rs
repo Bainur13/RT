@@ -69,12 +69,12 @@ impl Ray {
         if res < 0. {
             return None;
         }
-        return Some(Discriminant {
-            a: a,
-            b: b,
-            c: c,
+        Some(Discriminant {
+            a,
+            b,
+            c,
             result: res,
-        });
+        })
     }
 
     pub fn discrim_cone(&self) -> Option<Discriminant> {
@@ -91,12 +91,12 @@ impl Ray {
             return None;
         }
 
-        return Some(Discriminant {
-            a: a,
-            b: b,
-            c: c,
+        Some(Discriminant {
+            a,
+            b,
+            c,
             result: res,
-        });
+        })
     }
 
     pub fn intersect_world(&self, world: &World) -> Vec<Intersection> {
@@ -150,5 +150,5 @@ pub fn hit(vec_intersec: &mut Vec<Intersection>) -> Result<Intersection, Interse
             });
         }
     }
-    return Err(IntersectionError::InvalidIntersection);
+    Err(IntersectionError::InvalidIntersection)
 }

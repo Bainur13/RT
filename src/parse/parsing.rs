@@ -1,10 +1,9 @@
 use crate::parse::main_check::*;
 use crate::parse::utils_check::*;
-use crate::shapes::world::World;
 use crate::parse::world_init::world_init;
+use crate::shapes::world::World;
 use std::fs::File;
 use std::io::Read;
-
 
 pub fn launch() -> Option<World> {
     let file_content = match open_file() {
@@ -13,12 +12,12 @@ pub fn launch() -> Option<World> {
         }
         Some(args) => args,
     };
-    if check_content(file_content.clone()) == false {
+    if !check_content(file_content.clone()) {
         println!("error");
-        return None
+        return None;
     }
     let w = world_init(file_content);
-    return Some(w)
+    Some(w)
 }
 
 fn open_file() -> Option<(String, String)> {
@@ -50,13 +49,12 @@ fn open_file() -> Option<(String, String)> {
     let mut buf_materia = String::new();
     main.read_to_string(&mut buf_main).unwrap();
     materia.read_to_string(&mut buf_materia).unwrap();
-    return Some((buf_main, buf_materia));
+    Some((buf_main, buf_materia))
 }
 
 fn check_content(content: (String, String)) -> bool {
     let mut checker = Check::new();
 
-    
     if content.0.is_empty() {
         println!("Empty main");
         return false;
@@ -86,5 +84,5 @@ fn check_content(content: (String, String)) -> bool {
         checker.handle_error();
         return false;
     }
-    return true;
+    true
 }

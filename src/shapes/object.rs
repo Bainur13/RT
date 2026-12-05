@@ -1,7 +1,10 @@
 use core::panic;
 
 use crate::{
-    compute::{bound::*, comp::*, rays::*}, image::{colors::*, materia::{*}, pattern::*}, maths::{matrix::Matrix, tuples::*}, shapes::{cone::*, cube::*, cylinder::*, plane::*, sphere::*, triangle::*},
+    compute::{bound::*, comp::*, rays::*},
+    image::{colors::*, materia::*, pattern::*},
+    maths::{matrix::Matrix, tuples::*},
+    shapes::{cone::*, cube::*, cylinder::*, plane::*, sphere::*, triangle::*},
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -55,7 +58,7 @@ impl Object {
 
     pub fn intersect(&self, ray: &Ray, vec_intersec: &mut Vec<Intersection>) {
         if !BoundingBox::intersect(&space_bounds_of(self), ray) {
-            return ;
+            return;
         }
         match self {
             Object::Sphere(s) => s.intersect(ray, vec_intersec),
@@ -93,9 +96,6 @@ impl Object {
     }
 
     pub fn is_none(&self) -> bool {
-        match self {
-            Object::None => true,
-            _ => false,
-        }
+        matches!(self, Object::None)
     }
 }

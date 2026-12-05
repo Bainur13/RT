@@ -22,7 +22,7 @@ impl Plane {
         }
     }
 
-   pub fn create_plane(s_splitted: Vec<&str>, mat_vec: &Vec<Materia>) -> Self {
+    pub fn create_plane(s_splitted: Vec<&str>, mat_vec: &[Materia]) -> Self {
         let coord_vec: Vec<f32> = s_splitted[1]
             .split(",")
             .map(|x| x.parse().unwrap())
@@ -40,15 +40,14 @@ impl Plane {
         let rot_y = Matrix::rotation_y(orient.y);
         let rot_z = Matrix::rotation_z(orient.z);
         let trans = Matrix::translation(coord.x, coord.y, coord.z);
-        
+
         let matrix = &trans * &(&rot_z * &(&rot_y * &rot_x));
-            
+
         Self {
             materia: mat_vec[id_materia].clone(),
             mat: matrix,
         }
     }
-
 
     pub fn set_transform(&mut self, mat_transf: &Matrix) {
         self.mat = mat_transf * &(self.mat);
@@ -65,7 +64,7 @@ impl Plane {
             return;
         }
         vec_intersec.push(Intersection {
-            t: &(-&r2.origin.y) / &r2.direction.y,
+            t: (-&r2.origin.y) / r2.direction.y,
             object: Object::Plane(self.clone()),
         });
     }
@@ -91,5 +90,11 @@ impl Plane {
             Patterntype::Ring => pat.ring_at(&pattern_p),
             Patterntype::Perlin => pat.perlin_at(&pattern_p),
         }
+    }
+}
+
+impl Default for Plane {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -22,16 +22,17 @@ impl Sphere {
         }
     }
 
-    pub fn create_sphere(s_splitted: Vec<&str>, mat_vec: &Vec<Materia>) -> Self {
+    pub fn create_sphere(s_splitted: Vec<&str>, mat_vec: &[Materia]) -> Self {
         let coord_vec: Vec<f32> = s_splitted[1]
             .split(",")
             .map(|x| x.parse().unwrap())
             .collect();
-        let scale: f32= s_splitted[2].parse().unwrap();
+        let scale: f32 = s_splitted[2].parse().unwrap();
         let id_materia: usize = s_splitted[3].parse().unwrap();
 
         let coord = point(coord_vec[0], coord_vec[1], coord_vec[2]);
-        let matrix = &Matrix::translation(coord.x, coord.y, coord.z) * &Matrix::scaling(scale, scale, scale);
+        let matrix =
+            &Matrix::translation(coord.x, coord.y, coord.z) * &Matrix::scaling(scale, scale, scale);
         Self {
             materia: mat_vec[id_materia].clone(),
             mat: matrix,
@@ -103,5 +104,11 @@ impl Sphere {
             Patterntype::Ring => pat.ring_at(&pattern_p),
             Patterntype::Perlin => pat.perlin_at(&pattern_p),
         }
+    }
+}
+
+impl Default for Sphere {
+    fn default() -> Self {
+        Self::new()
     }
 }

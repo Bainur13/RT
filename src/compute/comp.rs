@@ -6,8 +6,8 @@ use crate::shapes::cube::*;
 use crate::shapes::cylinder::*;
 use crate::shapes::object::*;
 use crate::shapes::plane::*;
-use crate::shapes::triangle::*;
 use crate::shapes::sphere::*;
+use crate::shapes::triangle::*;
 
 #[derive(Debug, Clone)]
 
@@ -192,7 +192,10 @@ impl Comp {
                     None => 1.0,
                 };
             }
-            match container.iter().position(|inter| inter.object == item.object) {
+            match container
+                .iter()
+                .position(|inter| inter.object == item.object)
+            {
                 // Already inside this object: the ray is leaving it
                 Some(index) => {
                     container.remove(index);
