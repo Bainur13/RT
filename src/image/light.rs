@@ -112,15 +112,17 @@ pub fn shade_hit(world: &World, comp: &Comp, remaining: u32) -> Color {
             in_shadow,
             &comp.object,
         );
-        let reflected = reflected_color(world, comp, remaining);
-        let refracted = refracted_color(world, comp, remaining);
-        if materia.reflective > 0. && materia.transparency > 0. {
-            let reflectance = schlick(comp);
-            final_color = &(&(&final_color + &surface) + &(&reflected * reflectance))
-                + &(&refracted * (1.0 - reflectance));
-        } else {
-            final_color = &(&(&final_color + &surface) + &reflected) + &refracted;
-        }
+        final_color = &final_color + &surface;
+    }
+    // Reflection and refraction do not depend on the lights: add them once, not once per light
+    let reflected = reflected_color(world, comp, remaining);
+    let refracted = refracted_color(world, comp, remaining);
+    if materia.reflective > 0. && materia.transparency > 0. {
+        let reflectance = schlick(comp);
+        final_color = &(&final_color + &(&reflected * reflectance))
+            + &(&refracted * (1.0 - reflectance));
+    } else {
+        final_color = &(&final_color + &reflected) + &refracted;
     }
     final_color
 }
