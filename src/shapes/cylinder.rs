@@ -1,5 +1,3 @@
-use std::f32::INFINITY;
-
 use crate::EPSILON;
 use crate::compute::comp::*;
 use crate::compute::rays::*;
@@ -26,14 +24,14 @@ impl Cylinder {
         Self {
             mat: Matrix::identity(),
             materia: Materia::default(),
-            min: -INFINITY,
-            max: INFINITY,
+            min: -f32::INFINITY,
+            max: f32::INFINITY,
             closed: false,
             radius: 1.,
         }
     }
 
-    pub fn create_cylinder(s_splitted: Vec<&str>, mat_vec: &Vec<Materia>) -> Self {
+    pub fn create_cylinder(s_splitted: Vec<&str>, mat_vec: &[Materia]) -> Self {
         let coord_vec: Vec<f32> = s_splitted[1]
             .split(",")
             .map(|x| x.parse().unwrap())
@@ -54,15 +52,15 @@ impl Cylinder {
         let rot_y = Matrix::rotation_y(orient.y);
         let rot_z = Matrix::rotation_z(orient.z);
         let trans = Matrix::translation(coord.x, coord.y, coord.z);
-        
+
         let matrix = &trans * &(&rot_z * &(&rot_y * &(&rot_x * &scale)));
-            
+
         Self {
             mat: matrix,
             materia: mat_vec[id_materia].clone(),
-            min: -1.0,  // Espace local
-            max: 1.0,   // Espace local
-            closed: true, 
+            min: -1.0, // Espace local
+            max: 1.0,  // Espace local
+            closed: true,
             radius: 1.0, // Espace local
         }
     }
@@ -80,21 +78,26 @@ impl Cylinder {
         let object_p = p * &inverse;
         let dist = object_p.x.powi(2) + object_p.z.powi(2);
 
-        if self.closed && (object_p.y >= self.max - EPSILON) && (dist <= self.radius.powi(2))
-        {
-            return vector(0., 1., 0.);
+        if self.closed && (object_p.y >= self.max - EPSILON) && (dist <= self.radius.powi(2)) {
+            return Self::to_world(&inverse, vector(0., 1., 0.));
         }
-        if self.closed && (object_p.y <= self.min + EPSILON) && (dist <= self.radius.powi(2))
-        {
-            return vector(0., -1., 0.);
+        if self.closed && (object_p.y <= self.min + EPSILON) && (dist <= self.radius.powi(2)) {
+            return Self::to_world(&inverse, vector(0., -1., 0.));
         }
-        vector(object_p.x, 0., object_p.z)
+        Self::to_world(&inverse, vector(object_p.x, 0., object_p.z))
+    }
+
+    // Object-space normal -> world space with the transpose of the inverse
+    fn to_world(inverse: &Matrix, object_n: Tuple) -> Tuple {
+        let mut world_n = &inverse.transpose() * &object_n;
+        world_n.w = 0.;
+        normalize(&world_n)
     }
 
     fn check_cap(&self, ray: &Ray, t: f32) -> bool {
         let x = ray.origin.x + t * ray.direction.x;
         let z = ray.origin.z + t * ray.direction.z;
-        return (x.powi(2) + z.powi(2)) <= self.radius.powi(2);
+        (x.powi(2) + z.powi(2)) <= self.radius.powi(2)
     }
 
     fn intersect_caps(&self, ray: &Ray, vec_intersec: &mut Vec<Intersection>) {
@@ -105,14 +108,14 @@ impl Cylinder {
         if self.check_cap(ray, t) {
             vec_intersec.push(Intersection {
                 object: Object::Cylinder(self.clone()),
-                t: t,
+                t,
             });
         }
         t = (self.max - ray.origin.y) / ray.direction.y;
         if self.check_cap(ray, t) {
             vec_intersec.push(Intersection {
                 object: Object::Cylinder(self.clone()),
-                t: t,
+                t,
             });
         }
     }
@@ -152,7 +155,7 @@ impl Cylinder {
     }
 
     pub fn pattern_at(&self, pos: &Tuple, pat: &Pattern) -> Color {
-        let obj_point = normalize(&(pos * &self.mat.try_inversion()));
+        let obj_point = pos * &self.mat.try_inversion();
         let pattern_p = &pat.mat.try_inversion() * &obj_point;
         match pat.t {
             Patterntype::Gradient => pat.gradient_at(&pattern_p),
@@ -161,5 +164,11 @@ impl Cylinder {
             Patterntype::Ring => pat.ring_at(&pattern_p),
             Patterntype::Perlin => pat.perlin_at(&pattern_p),
         }
+    }
+}
+
+impl Default for Cylinder {
+    fn default() -> Self {
+        Self::new()
     }
 }

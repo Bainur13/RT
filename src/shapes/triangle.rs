@@ -40,7 +40,7 @@ pub fn check_axis(origin: f32, direction: f32, min: f32, max: f32) -> (f32, f32)
     if tmin > tmax {
         swap(&mut tmin, &mut tmax);
     }
-    return (tmin, tmax);
+    (tmin, tmax)
 }
 
 impl Triangle {
@@ -57,16 +57,25 @@ impl Triangle {
         }
     }
 
-    pub fn create_triangle(s_splitted: Vec<&str>, mat_vec: &Vec<Materia>) -> Self {
-        let coord_p1_vec: Vec<f32> = s_splitted[1].split(",").map(|x| x.parse().unwrap()).collect();
-        let coord_p2_vec: Vec<f32> = s_splitted[2].split(",").map(|x| x.parse().unwrap()).collect();
-        let coord_p3_vec: Vec<f32> = s_splitted[3].split(",").map(|x| x.parse().unwrap()).collect();
+    pub fn create_triangle(s_splitted: Vec<&str>, mat_vec: &[Materia]) -> Self {
+        let coord_p1_vec: Vec<f32> = s_splitted[1]
+            .split(",")
+            .map(|x| x.parse().unwrap())
+            .collect();
+        let coord_p2_vec: Vec<f32> = s_splitted[2]
+            .split(",")
+            .map(|x| x.parse().unwrap())
+            .collect();
+        let coord_p3_vec: Vec<f32> = s_splitted[3]
+            .split(",")
+            .map(|x| x.parse().unwrap())
+            .collect();
         let id_materia: usize = s_splitted[4].parse().unwrap();
 
         let coord_p1 = point(coord_p1_vec[0], coord_p1_vec[1], coord_p1_vec[2]);
         let coord_p2 = point(coord_p2_vec[0], coord_p2_vec[1], coord_p2_vec[2]); // ✅ Corrigé
         let coord_p3 = point(coord_p3_vec[0], coord_p3_vec[1], coord_p3_vec[2]); // ✅ Corrigé
-        
+
         Self {
             e1: &coord_p2 - &coord_p1,
             e2: &coord_p3 - &coord_p1,
@@ -76,7 +85,6 @@ impl Triangle {
             p3: coord_p3,
             materia: mat_vec[id_materia].clone(),
             mat: Matrix::identity(),
-
         }
     }
 
@@ -93,25 +101,24 @@ impl Triangle {
     }
 
     pub fn intersect(&self, ray: &Ray, vec_intersec: &mut Vec<Intersection>) {
-
         let dir_cross_e2 = cross(&ray.direction, &self.e2);
         let det = dot(&self.e1, &dir_cross_e2);
 
         if det.abs() < EPSILON {
-            return ();
+            return;
         }
 
         let f = 1.0 / det;
         let p1_to_origin = &ray.origin - &self.p1;
         let u = f * dot(&p1_to_origin, &dir_cross_e2);
         if u < 0. || u > 1. {
-            return ();
+            return;
         }
 
         let origin_cross_e1 = cross(&p1_to_origin, &self.e1);
         let v = f * dot(&ray.direction, &origin_cross_e1);
         if v < 0. || (u + v) > 1. {
-            return ();
+            return;
         }
 
         vec_intersec.push(Intersection {
@@ -125,7 +132,7 @@ impl Triangle {
     }
 
     pub fn pattern_at(&self, pos: &Tuple, pat: &Pattern) -> Color {
-        let obj_point = normalize(&(pos * &Matrix::identity().try_inversion()));
+        let obj_point = pos.clone();
         let pattern_p = &pat.mat.try_inversion() * &obj_point;
         match pat.t {
             Patterntype::Gradient => pat.gradient_at(&pattern_p),

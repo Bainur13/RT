@@ -22,16 +22,17 @@ impl Sphere {
         }
     }
 
-    pub fn create_sphere(s_splitted: Vec<&str>, mat_vec: &Vec<Materia>) -> Self {
+    pub fn create_sphere(s_splitted: Vec<&str>, mat_vec: &[Materia]) -> Self {
         let coord_vec: Vec<f32> = s_splitted[1]
             .split(",")
             .map(|x| x.parse().unwrap())
             .collect();
-        let scale: f32= s_splitted[2].parse().unwrap();
+        let scale: f32 = s_splitted[2].parse().unwrap();
         let id_materia: usize = s_splitted[3].parse().unwrap();
 
         let coord = point(coord_vec[0], coord_vec[1], coord_vec[2]);
-        let matrix = &Matrix::translation(coord.x, coord.y, coord.z) * &Matrix::scaling(scale, scale, scale);
+        let matrix =
+            &Matrix::translation(coord.x, coord.y, coord.z) * &Matrix::scaling(scale, scale, scale);
         Self {
             materia: mat_vec[id_materia].clone(),
             mat: matrix,
@@ -82,8 +83,10 @@ impl Sphere {
     }
 
     pub fn pattern_square(&self, pos: &Tuple, pat: &Pattern) -> Color {
-        let u: f32 = (pos.z.atan2(pos.x) + PI) / (2.0 * PI);
-        let v: f32 = pos.y.acos() / PI;
+        // Spherical (u, v) mapping of the direction from the center
+        let d = normalize(&vector(pos.x, pos.y, pos.z));
+        let u: f32 = (d.z.atan2(d.x) + PI) / (2.0 * PI);
+        let v: f32 = d.y.clamp(-1., 1.).acos() / PI;
         if ((u * 10.).floor() + (v * 10.).floor()) % 2.0 == 0. {
             pat.a.clone()
         } else {
@@ -92,14 +95,20 @@ impl Sphere {
     }
 
     pub fn pattern_at(&self, pos: &Tuple, pat: &Pattern) -> Color {
-        let obj_point = normalize(&(pos * &self.mat.try_inversion()));
+        let obj_point = pos * &self.mat.try_inversion();
         let pattern_p = &pat.mat.try_inversion() * &obj_point;
         match pat.t {
             Patterntype::Gradient => pat.gradient_at(&pattern_p),
-            Patterntype::Square => self.pattern_square(pos, pat),
+            Patterntype::Square => self.pattern_square(&obj_point, pat),
             Patterntype::Stripe => pat.stripe_at(&pattern_p),
             Patterntype::Ring => pat.ring_at(&pattern_p),
             Patterntype::Perlin => pat.perlin_at(&pattern_p),
         }
+    }
+}
+
+impl Default for Sphere {
+    fn default() -> Self {
+        Self::new()
     }
 }

@@ -1,6 +1,5 @@
 use crate::parse::utils_check::*;
 
-
 pub struct Check {
     cam: bool,
     pub err: ErrorParsing,
@@ -23,8 +22,8 @@ pub enum ErrorParsing {
     BadRange,
     InvalidMateriaId,
     XYNotSet,
+    NoCamera,
 }
-
 
 impl Check {
     pub fn new() -> Self {
@@ -51,14 +50,24 @@ impl Check {
             ErrorParsing::InvalidMateriaId => "This materia id doesn't exist",
             ErrorParsing::InvalidOrientation => "Orientation is invalid",
             ErrorParsing::XYNotSet => "Need to set window size correctly",
+            ErrorParsing::NoCamera => "A camera (C) is required",
         };
         println!("Error : {}", s);
         println!("Line : {}", self.line);
         println!("Type \"cargo run help\" to get documentation");
     }
 
+    pub fn check_camera_present(&mut self) -> bool {
+        if !self.cam {
+            self.err = ErrorParsing::NoCamera;
+            self.line = "".to_string();
+            return false;
+        }
+        true
+    }
+
     fn check_camera(&mut self, split_s: Vec<&str>) {
-        if self.cam == true {
+        if self.cam {
             self.err = ErrorParsing::TooMuchCamera;
             return;
         }
@@ -69,7 +78,6 @@ impl Check {
         }
         if !check_coord(split_s[1]) || !check_coord(split_s[2]) {
             self.err = ErrorParsing::InvalidCoord;
-            return;
         }
     }
 
@@ -88,7 +96,6 @@ impl Check {
         }
         if !check_color(split_s[3]) {
             self.err = ErrorParsing::InvalidColor;
-            return;
         }
     }
 
@@ -107,7 +114,6 @@ impl Check {
         }
         if !check_id(split_s[3], self.materia_max_id) {
             self.err = ErrorParsing::InvalidMateriaId;
-            return;
         }
     }
 
@@ -126,7 +132,6 @@ impl Check {
         }
         if !check_id(split_s[3], self.materia_max_id) {
             self.err = ErrorParsing::InvalidMateriaId;
-            return;
         }
     }
 
@@ -150,7 +155,6 @@ impl Check {
         }
         if !check_id(split_s[5], self.materia_max_id) {
             self.err = ErrorParsing::InvalidMateriaId;
-            return;
         }
     }
 
@@ -173,7 +177,6 @@ impl Check {
         }
         if !check_id(split_s[4], self.materia_max_id) {
             self.err = ErrorParsing::InvalidMateriaId;
-            return;
         }
     }
 
@@ -190,18 +193,18 @@ impl Check {
         // Vérifier l'ID du matériau
         if !check_id(split_s[4], self.materia_max_id) {
             self.err = ErrorParsing::InvalidMateriaId;
-            return;
         }
     }
 
     pub fn checker_first_line(&mut self, s: &str) -> bool {
-        let s_splitted : Vec<&str> = s.split(" ").filter(|x| !x.is_empty()).collect();
+        let s_splitted: Vec<&str> = s.split(" ").filter(|x| !x.is_empty()).collect();
         if s_splitted.len() != 2 {
             self.err = ErrorParsing::XYNotSet;
             self.line = s.to_string();
-            return false
+            return false;
         }
-        if !check_int_range(s_splitted[0], 100, 1000) || !check_int_range(s_splitted[0], 100, 1000) {
+        if !check_int_range(s_splitted[0], 100, 1000) || !check_int_range(s_splitted[1], 100, 1000)
+        {
             self.err = ErrorParsing::XYNotSet;
             self.line = s.to_string();
             return false;
@@ -231,14 +234,15 @@ impl Check {
             self.line = s.to_string();
             return false;
         }
-        return true;
+        true
     }
-
-    
 }
-    
 
-
+impl Default for Check {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 // fn main() {
 //     let mut s1 = String::from("hello");

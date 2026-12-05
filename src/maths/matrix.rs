@@ -145,7 +145,7 @@ impl Matrix {
     fn cofactor(&self, row: usize, col: usize) -> f32 {
         match self.rows {
             3 => {
-                if (row + col) % 2 != 0 {
+                if !(row + col).is_multiple_of(2) {
                     -self.minor(row, col)
                 } else {
                     self.minor(row, col)
@@ -154,7 +154,11 @@ impl Matrix {
             4 => {
                 let det = self.submat(row, col).determinant();
 
-                if (row + col) % 2 == 0 { det } else { -det }
+                if (row + col).is_multiple_of(2) {
+                    det
+                } else {
+                    -det
+                }
             }
             _ => panic!("Invalid size for cofactor"),
         }

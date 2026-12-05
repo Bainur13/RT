@@ -1,4 +1,5 @@
 use crate::mlx::bindings::*;
+use crate::mlx::effects::sepia;
 use std::ffi::CString;
 use std::ffi::c_void;
 
@@ -17,6 +18,11 @@ pub struct Window {
     pub bpp: i32,
     pub line_length: i32,
     pub endian: i32,
+    pub width: u32,
+    pub height: u32,
+    // Rendered image, kept so that filters and screenshots never re-render the scene
+    pub pixels: Vec<u32>,
+    pub sepia: bool,
 }
 
 pub const SIZE_X: i32 = 500;
@@ -50,19 +56,48 @@ impl Window {
             bpp,
             line_length,
             endian,
+            width: x_size as u32,
+            height: y_size as u32,
+            pixels: Vec::new(),
+            sepia: false,
         })
     }
 
-    pub fn setup_hooks(&self) {
+    // Pixel as shown on screen: the rendered one, filtered if sepia is on
+    pub fn shown_pixel(&self, i: usize) -> u32 {
+        if self.sepia {
+            sepia(self.pixels[i])
+        } else {
+            self.pixels[i]
+        }
+    }
+
+    // Copies the stored pixels into the MLX image and puts it in the window
+    pub fn display(&self) {
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let i = (y * self.width + x) as usize;
+                if i >= self.pixels.len() {
+                    return;
+                }
+                let offset = y * self.line_length as u32 + x * (self.bpp as u32 / 8);
+                unsafe {
+                    *(self.addr.offset(offset as isize) as *mut u32) = self.shown_pixel(i);
+                }
+            }
+        }
         unsafe {
-            mlx_key_hook(self.win_ptr, exit_key, self as *const _ as *mut c_void);
-            mlx_hook(
-                self.win_ptr,
-                17,
-                0,
-                exit_window,
-                self as *const _ as *mut c_void,
-            );
+            mlx_put_image_to_window(self.mlx_ptr, self.win_ptr, self.img_ptr, 0, 0);
+        }
+    }
+
+    pub fn setup_hooks(&mut self) {
+        let param = self as *mut _ as *mut c_void;
+        unsafe {
+            mlx_key_hook(self.win_ptr, key_press, param);
+            mlx_hook(self.win_ptr, 17, 0, exit_window, param);
+            // Expose (12) / ExposureMask (1 << 15): redraw the stored image without re-rendering
+            mlx_hook(self.win_ptr, 12, 1 << 15, expose_window, param);
         }
     }
 }

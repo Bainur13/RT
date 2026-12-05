@@ -120,11 +120,7 @@ pub fn vector(x_: f32, y_: f32, z_: f32) -> Tuple {
 }
 
 pub fn equal(a: f32, b: f32) -> bool {
-    if (a - b).abs() < EPSILON {
-        return true;
-    } else {
-        return false;
-    }
+    (a - b).abs() < EPSILON
 }
 
 pub fn magnitude(vec: &Tuple) -> f32 {
@@ -132,7 +128,7 @@ pub fn magnitude(vec: &Tuple) -> f32 {
 }
 
 pub fn normalize(vec: &Tuple) -> Tuple {
-    let magnitude = magnitude(&vec);
+    let magnitude = magnitude(vec);
 
     if magnitude == 0. {
         return vec.clone();

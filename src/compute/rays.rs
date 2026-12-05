@@ -6,7 +6,6 @@ use crate::maths::tuples::*;
 use crate::shapes::object::*;
 use crate::shapes::world::*;
 
-use std::f32::EPSILON;
 use std::vec;
 
 #[derive(Debug)]
@@ -61,7 +60,7 @@ impl Ray {
 
     pub fn discrim_cylinder(&self, radius: f32) -> Option<Discriminant> {
         let a = self.direction.x.powf(2.) + self.direction.z.powf(2.);
-        if a < EPSILON {
+        if a < f32::EPSILON {
             return None;
         }
         let b = 2. * self.origin.x * self.direction.x + 2. * self.origin.z * self.direction.z;
@@ -70,12 +69,12 @@ impl Ray {
         if res < 0. {
             return None;
         }
-        return Some(Discriminant {
-            a: a,
-            b: b,
-            c: c,
+        Some(Discriminant {
+            a,
+            b,
+            c,
             result: res,
-        });
+        })
     }
 
     pub fn discrim_cone(&self) -> Option<Discriminant> {
@@ -83,7 +82,7 @@ impl Ray {
         let b = 2. * self.origin.x * self.direction.x - 2. * self.origin.y * self.direction.y
             + 2. * self.origin.z * self.direction.z;
 
-        if a.abs() < EPSILON && b.abs() < EPSILON {
+        if a.abs() < f32::EPSILON && b.abs() < f32::EPSILON {
             return None;
         }
         let c = self.origin.x.powf(2.) - self.origin.y.powf(2.) + self.origin.z.powf(2.);
@@ -92,12 +91,12 @@ impl Ray {
             return None;
         }
 
-        return Some(Discriminant {
-            a: a,
-            b: b,
-            c: c,
+        Some(Discriminant {
+            a,
+            b,
+            c,
             result: res,
-        });
+        })
     }
 
     pub fn intersect_world(&self, world: &World) -> Vec<Intersection> {
@@ -151,5 +150,5 @@ pub fn hit(vec_intersec: &mut Vec<Intersection>) -> Result<Intersection, Interse
             });
         }
     }
-    return Err(IntersectionError::InvalidIntersection);
+    Err(IntersectionError::InvalidIntersection)
 }

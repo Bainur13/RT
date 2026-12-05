@@ -6,8 +6,8 @@ use crate::shapes::cube::*;
 use crate::shapes::cylinder::*;
 use crate::shapes::object::*;
 use crate::shapes::plane::*;
-use crate::shapes::triangle::*;
 use crate::shapes::sphere::*;
+use crate::shapes::triangle::*;
 
 #[derive(Debug, Clone)]
 
@@ -192,17 +192,23 @@ impl Comp {
                     None => 1.0,
                 };
             }
-            if container.iter().any(|inter| inter.object == item.object) {
-                // L'objet est déjà dans le container
-            } else {
-                // L'objet n'est pas dans le container
-                container.push(item.clone());
+            match container
+                .iter()
+                .position(|inter| inter.object == item.object)
+            {
+                // Already inside this object: the ray is leaving it
+                Some(index) => {
+                    container.remove(index);
+                }
+                // Entering a new object
+                None => container.push(item.clone()),
             }
             if item.t == self.t {
                 self.n2 = match container.last() {
                     Some(last) => last.object.materia().refractive_index,
                     None => 1.0,
-                }
+                };
+                break;
             }
         }
     }

@@ -9,7 +9,6 @@ struct MateriaCheck {
     shininess: bool,
 }
 
-
 impl MateriaCheck {
     fn new() -> Self {
         Self {
@@ -21,20 +20,15 @@ impl MateriaCheck {
     }
 }
 
-
 impl Check {
-
-
-
     fn error_setter(&mut self, line: &str, status: bool, error: ErrorParsing) -> bool {
-        if status == false {
+        if !status {
             self.line = line.to_string();
             self.err = error;
             return false;
         }
-        return true;
+        true
     }
-
 
     fn check_pattern(&mut self, s: &str) -> bool {
         let spl_spa: Vec<&str> = s.split(" ").filter(|x| !x.is_empty()).collect();
@@ -52,12 +46,12 @@ impl Check {
         if !check_coord(spl_spa[3]) {
             self.err = ErrorParsing::InvalidCoord;
             self.line = s.to_string();
-            return false
+            return false;
         }
         if !check_float_range(spl_spa[4], 0.1, 100.) {
             self.err = ErrorParsing::BadRange;
             self.line = s.to_string();
-            return false
+            return false;
         }
         let dic_pattern = ["Stripe", "Square", "Gradient", "Ring", "Perlin"];
         if !dic_pattern.contains(&spl_spa[5]) {
@@ -67,7 +61,6 @@ impl Check {
         }
         true
     }
-
 
     pub fn materia_decryptor(&mut self, s: String) -> bool {
         if is_empty(&s) {
@@ -86,30 +79,23 @@ impl Check {
                 return false;
             }
             let mut mcheck = MateriaCheck::new();
-            for j in i + 1..splitted_content.len() {
-                let spl_spa: Vec<&str> = splitted_content[j]
-                    .split(" ")
-                    .filter(|x| !x.is_empty())
-                    .collect();
+            for (j, line) in splitted_content.iter().enumerate().skip(i + 1) {
+                let spl_spa: Vec<&str> = line.split(" ").filter(|x| !x.is_empty()).collect();
                 if spl_spa.len() < 2 && spl_spa[0] != "}" {
                     self.err = ErrorParsing::MissingElementMateria;
-                    self.line = splitted_content[j].to_string();
+                    self.line = line.to_string();
                     return false;
                 }
                 let status = match spl_spa[0] {
                     "" => continue,
                     "color" => {
                         mcheck.color = true;
-                        self.error_setter(
-                            splitted_content[j],
-                            check_color(spl_spa[1]),
-                            ErrorParsing::InvalidColor,
-                        )
+                        self.error_setter(line, check_color(spl_spa[1]), ErrorParsing::InvalidColor)
                     }
                     "ambient" => {
                         mcheck.ambient = true;
                         self.error_setter(
-                            splitted_content[j],
+                            line,
                             check_float_range(spl_spa[1], 0.0, 1.0),
                             ErrorParsing::BadRange,
                         )
@@ -117,7 +103,7 @@ impl Check {
                     "specular" => {
                         mcheck.specular = true;
                         self.error_setter(
-                            splitted_content[j],
+                            line,
                             check_float_range(spl_spa[1], 0.0, 1.0),
                             ErrorParsing::BadRange,
                         )
@@ -125,45 +111,45 @@ impl Check {
                     "shininess" => {
                         mcheck.shininess = true;
                         self.error_setter(
-                            splitted_content[j],
+                            line,
                             check_float_range(spl_spa[1], 0.0, 200.0),
                             ErrorParsing::BadRange,
                         )
                     }
                     "reflective" => self.error_setter(
-                        splitted_content[j],
+                        line,
                         check_float_range(spl_spa[1], 0.0, 1.0),
                         ErrorParsing::BadRange,
                     ),
                     "transparency" => self.error_setter(
-                        splitted_content[j],
+                        line,
                         check_float_range(spl_spa[1], 0.0, 1.0),
                         ErrorParsing::BadRange,
                     ),
                     "refractive_index" => self.error_setter(
-                        splitted_content[j],
+                        line,
                         check_float_range(spl_spa[1], 0.0, 5.0),
                         ErrorParsing::BadRange,
                     ),
-                    "pattern" => self.check_pattern(splitted_content[j]),
+                    "pattern" => self.check_pattern(line),
                     "}" => {
                         if !mcheck.color || !mcheck.ambient || !mcheck.specular || !mcheck.shininess
                         {
                             self.err = ErrorParsing::MissingElementMateria;
-                            self.line = splitted_content[j].to_string();
+                            self.line = line.to_string();
                             return false;
                         }
                         self.materia_max_id += 1;
                         i = j; // Maintenant ça marche !
                         break;
-                    },
+                    }
                     _ => {
                         self.err = ErrorParsing::UnknownObject;
-                        self.line = splitted_content[j].to_string();
+                        self.line = line.to_string();
                         false
-                    },
+                    }
                 };
-                if status == false {
+                if !status {
                     return false;
                 }
             }

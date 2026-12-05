@@ -75,7 +75,7 @@ impl Color {
         }
         Self { r, g, b }
     }
-    
+
     pub fn new_vec(v: Vec<i32>) -> Self {
         if v.len() != 3 {
             panic!("Invalid Vec for colors")
@@ -97,8 +97,8 @@ pub fn color_to_u32(color: &Color) -> u32 {
 }
 
 pub fn u32_to_color(r: i32, g: i32, b: i32) -> Color {
-    let r = (r.clamp(0, 255) as f32 / 255.0) as f32;
-    let g = (g.clamp(0, 255) as f32 / 255.0) as f32;
-    let b = (b.clamp(0, 255) as f32 / 255.0) as f32;
-    Color{r: r, g:g, b:b}
+    let r = r.clamp(0, 255) as f32 / 255.0;
+    let g = g.clamp(0, 255) as f32 / 255.0;
+    let b = b.clamp(0, 255) as f32 / 255.0;
+    Color { r, g, b }
 }

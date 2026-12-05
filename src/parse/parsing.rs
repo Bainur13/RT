@@ -1,10 +1,9 @@
 use crate::parse::main_check::*;
 use crate::parse::utils_check::*;
-use crate::shapes::world::World;
 use crate::parse::world_init::world_init;
+use crate::shapes::world::World;
 use std::fs::File;
 use std::io::Read;
-
 
 pub fn launch() -> Option<World> {
     let file_content = match open_file() {
@@ -13,12 +12,12 @@ pub fn launch() -> Option<World> {
         }
         Some(args) => args,
     };
-    if check_content(file_content.clone()) == false {
+    if !check_content(file_content.clone()) {
         println!("error");
-        return None
+        return None;
     }
     let w = world_init(file_content);
-    return Some(w)
+    Some(w)
 }
 
 fn open_file() -> Option<(String, String)> {
@@ -48,15 +47,21 @@ fn open_file() -> Option<(String, String)> {
     };
     let mut buf_main = String::new();
     let mut buf_materia = String::new();
-    main.read_to_string(&mut buf_main).unwrap();
-    materia.read_to_string(&mut buf_materia).unwrap();
-    return Some((buf_main, buf_materia));
+    // read_to_string fails on a directory or on a file that is not valid UTF-8 (binary file)
+    if let Err(e) = main.read_to_string(&mut buf_main) {
+        println!("Error while reading {} : {e}", args[1]);
+        return None;
+    }
+    if let Err(e) = materia.read_to_string(&mut buf_materia) {
+        println!("Error while reading {} : {e}", args[2]);
+        return None;
+    }
+    Some((buf_main, buf_materia))
 }
 
 fn check_content(content: (String, String)) -> bool {
     let mut checker = Check::new();
 
-    
     if content.0.is_empty() {
         println!("Empty main");
         return false;
@@ -66,6 +71,10 @@ fn check_content(content: (String, String)) -> bool {
         return false;
     }
     let splitted_content: Vec<&str> = content.0.split("\n").filter(|x| !is_empty(x)).collect();
+    if splitted_content.is_empty() {
+        println!("Empty main");
+        return false;
+    }
     if !checker.checker_first_line(splitted_content[0]) {
         checker.handle_error();
         return false;
@@ -78,5 +87,9 @@ fn check_content(content: (String, String)) -> bool {
         }
         i += 1;
     }
-    return true;
+    if !checker.check_camera_present() {
+        checker.handle_error();
+        return false;
+    }
+    true
 }
