@@ -100,6 +100,14 @@ pub extern "C" fn exit_key(keycode: c_int, param: *mut c_void) -> c_int {
     0
 }
 
+pub extern "C" fn expose_window(param: *mut c_void) -> c_int {
+    unsafe {
+        let window = &*(param as *mut Window);
+        mlx_put_image_to_window(window.mlx_ptr, window.win_ptr, window.img_ptr, 0, 0);
+    }
+    0
+}
+
 pub extern "C" fn exit_window(param: *mut c_void) -> c_int {
     unsafe {
         let window = &*(param as *mut Window);

@@ -63,6 +63,14 @@ impl Window {
                 exit_window,
                 self as *const _ as *mut c_void,
             );
+            // Expose (12) / ExposureMask (1 << 15): redraw the stored image without re-rendering
+            mlx_hook(
+                self.win_ptr,
+                12,
+                1 << 15,
+                expose_window,
+                self as *const _ as *mut c_void,
+            );
         }
     }
 }
