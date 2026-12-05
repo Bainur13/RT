@@ -173,7 +173,7 @@ impl Cone {
     }
 
     pub fn pattern_at(&self, pos: &Tuple, pat: &Pattern) -> Color {
-        let obj_point = normalize(&(pos * &self.mat.try_inversion()));
+        let obj_point = pos * &self.mat.try_inversion();
         let pattern_p = &pat.mat.try_inversion() * &obj_point;
         match pat.t {
             Patterntype::Gradient => pat.gradient_at(&pattern_p),

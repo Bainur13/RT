@@ -107,8 +107,9 @@ impl Pattern {
     }
 
     pub fn gradient_at(&self, point: &Tuple) -> Color {
-        let u: f32 = (point.z.atan2(point.x) + PI) / (2.0 * PI);
-        let v: f32 = point.y.acos() / PI;
+        let d = normalize(&vector(point.x, point.y, point.z));
+        let u: f32 = (d.z.atan2(d.x) + PI) / (2.0 * PI);
+        let v: f32 = d.y.clamp(-1., 1.).acos() / PI;
 
         let t = (u + v) / 2.0;
 
