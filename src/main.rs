@@ -6,21 +6,6 @@ use rt::shapes::world::*;
 // use std::time::Instant;
 use rt::parse::parsing;
 
-fn put_pixel(win: &Window, x: u32, y: u32, color: u32, xy: (u32, u32)) {
-    if (x > xy.1) || (y > xy.0) {
-        return;
-    }
-    unsafe {
-        // Calcule l'adresse de destination
-        let dst = win
-            .addr
-            .offset((y * win.line_length as u32 + x * (win.bpp as u32 / 8)) as isize);
-
-        // Écrit la couleur à l'adresse calculée
-        *(dst as *mut u32) = color;
-    }
-}
-
 // fn render(win: &Window, cam: &Camera, world: &World) {
 //     for y in 0..cam.vsize - 1 {
 //         for x in 0..cam.hsize - 1 {
@@ -32,10 +17,10 @@ fn put_pixel(win: &Window, x: u32, y: u32, color: u32, xy: (u32, u32)) {
 //     }
 // }
 
-fn render(win: &Window, world: &World) {
+fn render(world: &World) -> Vec<u32> {
     let pixel_tot = world.camera.vsize * world.camera.hsize;
 
-    let image: Vec<u32> = (0..pixel_tot)
+    (0..pixel_tot)
         .into_par_iter()
         .map(|i| {
             let x = i % world.camera.hsize; // Coordonnée x basée sur la largeur
@@ -45,14 +30,7 @@ fn render(win: &Window, world: &World) {
 
             color_to_u32(&color) // Conversion en u32
         })
-        .collect();
-
-    for y in 0..world.camera.vsize {
-        for x in 0..world.camera.hsize {
-            let color = image[(y * world.camera.hsize + x) as usize];
-            put_pixel(win, x, y, color, (world.camera.vsize, world.camera.hsize));
-        }
-    }
+        .collect()
 }
 
 fn main() {
@@ -61,7 +39,7 @@ fn main() {
         None => return,
     };
 
-    let window = match Window::init_mlx(world.x_size, world.y_size) {
+    let mut window = match Window::init_mlx(world.x_size, world.y_size) {
         Ok(win) => win,
         Err(err) => {
             eprintln!("Error initializing Mlx : {:?}", err);
@@ -69,11 +47,10 @@ fn main() {
         }
     };
 
-    render(&window, &world);
-
-    unsafe {
-        mlx_put_image_to_window(window.mlx_ptr, window.win_ptr, window.img_ptr, 0, 0); // Vert
-    }
+    // The scene is computed once; expose, sepia and screenshot reuse these pixels
+    window.pixels = render(&world);
+    window.display();
+    println!("Keys: Esc quit | S save image (PPM) | F sepia filter on/off");
 
     window.setup_hooks();
     // Boucle principale
