@@ -47,8 +47,15 @@ fn open_file() -> Option<(String, String)> {
     };
     let mut buf_main = String::new();
     let mut buf_materia = String::new();
-    main.read_to_string(&mut buf_main).unwrap();
-    materia.read_to_string(&mut buf_materia).unwrap();
+    // read_to_string fails on a directory or on a file that is not valid UTF-8 (binary file)
+    if let Err(e) = main.read_to_string(&mut buf_main) {
+        println!("Error while reading {} : {e}", args[1]);
+        return None;
+    }
+    if let Err(e) = materia.read_to_string(&mut buf_materia) {
+        println!("Error while reading {} : {e}", args[2]);
+        return None;
+    }
     Some((buf_main, buf_materia))
 }
 
