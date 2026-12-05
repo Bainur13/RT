@@ -82,13 +82,20 @@ impl Cylinder {
 
         if self.closed && (object_p.y >= self.max - EPSILON) && (dist <= self.radius.powi(2))
         {
-            return vector(0., 1., 0.);
+            return Self::to_world(&inverse, vector(0., 1., 0.));
         }
         if self.closed && (object_p.y <= self.min + EPSILON) && (dist <= self.radius.powi(2))
         {
-            return vector(0., -1., 0.);
+            return Self::to_world(&inverse, vector(0., -1., 0.));
         }
-        vector(object_p.x, 0., object_p.z)
+        Self::to_world(&inverse, vector(object_p.x, 0., object_p.z))
+    }
+
+    // Object-space normal -> world space with the transpose of the inverse
+    fn to_world(inverse: &Matrix, object_n: Tuple) -> Tuple {
+        let mut world_n = &inverse.transpose() * &object_n;
+        world_n.w = 0.;
+        normalize(&world_n)
     }
 
     fn check_cap(&self, ray: &Ray, t: f32) -> bool {
