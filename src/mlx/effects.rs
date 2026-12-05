@@ -1,4 +1,4 @@
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -25,15 +25,33 @@ pub fn save_ppm(pixels: &[u32], width: u32, height: u32) -> io::Result<String> {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let name = format!("screenshot_{stamp}.ppm");
-
     let mut data = format!("P6\n{width} {height}\n255\n").into_bytes();
     for &p in pixels {
         let (r, g, b) = channels(p);
         data.extend_from_slice(&[r as u8, g as u8, b as u8]);
     }
-    File::create(&name)?.write_all(&data)?;
+    let (name, mut file) = create_unique_file(stamp)?;
+    file.write_all(&data)?;
     Ok(name)
+}
+
+// create_new fails if the file already exists, so two saves in the same second never
+// overwrite each other: the second one gets a _1 suffix, the next _2, and so on
+fn create_unique_file(stamp: u64) -> io::Result<(String, File)> {
+    for n in 0..1000 {
+        let name = match n {
+            0 => format!("screenshot_{stamp}.ppm"),
+            _ => format!("screenshot_{stamp}_{n}.ppm"),
+        };
+        match OpenOptions::new().write(true).create_new(true).open(&name) {
+            Ok(file) => return Ok((name, file)),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(io::Error::other(
+        "too many screenshots with the same timestamp",
+    ))
 }
 
 #[cfg(test)]
