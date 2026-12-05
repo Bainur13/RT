@@ -44,7 +44,7 @@ pub fn lightning(
     point: &Tuple,
     eye_v: &Tuple,
     normal_v: &Tuple,
-    in_shadow: bool,
+    light_factor: f32,
     object: &Object,
 ) -> Color {
     let color = match materia.is_pattern {
@@ -56,7 +56,7 @@ pub fn lightning(
     let ambient = &effective_color * materia.ambient;
 
     let light_dot_normal = dot(&light_v, normal_v);
-    if light_dot_normal < 0. || (in_shadow == true && materia.transparency < 0.5) {
+    if light_dot_normal < 0. || light_factor <= 0. {
         return ambient;
     }
 
@@ -71,23 +71,30 @@ pub fn lightning(
     } else {
         Color::new(0., 0., 0.)
     };
-    &(&ambient + &diffuse) + &specular
+    // light_factor: share of the light that reaches the point (1 = lit, 0 = full shadow)
+    &ambient + &(&(&diffuse + &specular) * light_factor)
 }
 
-pub fn is_shadowed(world: &World, point: &Tuple, light: &Light) -> bool {
+// Share of the light reaching the point: each object between the point and the light
+// lets through a fraction of the light equal to its transparency (opaque = 0).
+pub fn shadow_factor(world: &World, point: &Tuple, light: &Light) -> f32 {
     let v = &light.position - &point;
+    let distance = magnitude(&v);
     let r = Ray::new(point.clone(), normalize(&v));
-    let mut inter = r.intersect_world(world);
+    let inter = r.intersect_world(world);
 
-    match hit(&mut inter) {
-        Ok(int) => {
-            if int.t > EPSILON && (int.t.abs() < magnitude(&v)) {
-                return true;
+    let mut factor = 1.0;
+    let mut crossed: Vec<&Object> = Vec::new();
+    for i in &inter {
+        if i.t > EPSILON && i.t < distance && !crossed.contains(&&i.object) {
+            crossed.push(&i.object);
+            factor *= i.object.materia().transparency;
+            if factor <= 0. {
+                return 0.;
             }
-            return false;
         }
-        Err(_) => return false,
-    };
+    }
+    factor
 }
 
 pub fn shade_hit(world: &World, comp: &Comp, remaining: u32) -> Color {
@@ -101,7 +108,7 @@ pub fn shade_hit(world: &World, comp: &Comp, remaining: u32) -> Color {
 
     for light in &world.lights {
         // if in_shadow == false {
-        let in_shadow = is_shadowed(world, &comp.over_point, light);
+        let light_factor = shadow_factor(world, &comp.over_point, light);
         // }
         let surface = &lightning(
             materia,
@@ -109,7 +116,7 @@ pub fn shade_hit(world: &World, comp: &Comp, remaining: u32) -> Color {
             &comp.over_point,
             &comp.eyev,
             &comp.normalv,
-            in_shadow,
+            light_factor,
             &comp.object,
         );
         final_color = &final_color + &surface;
@@ -159,7 +166,7 @@ pub fn reflected_color(world: &World, comp: &Comp, remaining: u32) -> Color {
 pub fn schlick(comp: &Comp) -> f32 {
     let mut cos = dot(&comp.eyev, &comp.normalv);
     if comp.n1 > comp.n2 {
-        let sin2t = (comp.n1 / comp.n2).powf(2.) * (1. * -(cos.powf(2.)));
+        let sin2t = (comp.n1 / comp.n2).powf(2.) * (1. - cos.powf(2.));
         if sin2t > 1.0 {
             return 1.0;
         }
