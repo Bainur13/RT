@@ -23,6 +23,7 @@ pub enum ErrorParsing {
     BadRange,
     InvalidMateriaId,
     XYNotSet,
+    NoCamera,
 }
 
 
@@ -51,10 +52,20 @@ impl Check {
             ErrorParsing::InvalidMateriaId => "This materia id doesn't exist",
             ErrorParsing::InvalidOrientation => "Orientation is invalid",
             ErrorParsing::XYNotSet => "Need to set window size correctly",
+            ErrorParsing::NoCamera => "A camera (C) is required",
         };
         println!("Error : {}", s);
         println!("Line : {}", self.line);
         println!("Type \"cargo run help\" to get documentation");
+    }
+
+    pub fn check_camera_present(&mut self) -> bool {
+        if !self.cam {
+            self.err = ErrorParsing::NoCamera;
+            self.line = "".to_string();
+            return false;
+        }
+        true
     }
 
     fn check_camera(&mut self, split_s: Vec<&str>) {
@@ -201,7 +212,7 @@ impl Check {
             self.line = s.to_string();
             return false
         }
-        if !check_int_range(s_splitted[0], 100, 1000) || !check_int_range(s_splitted[0], 100, 1000) {
+        if !check_int_range(s_splitted[0], 100, 1000) || !check_int_range(s_splitted[1], 100, 1000) {
             self.err = ErrorParsing::XYNotSet;
             self.line = s.to_string();
             return false;

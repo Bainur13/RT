@@ -66,6 +66,10 @@ fn check_content(content: (String, String)) -> bool {
         return false;
     }
     let splitted_content: Vec<&str> = content.0.split("\n").filter(|x| !is_empty(x)).collect();
+    if splitted_content.is_empty() {
+        println!("Empty main");
+        return false;
+    }
     if !checker.checker_first_line(splitted_content[0]) {
         checker.handle_error();
         return false;
@@ -77,6 +81,10 @@ fn check_content(content: (String, String)) -> bool {
             return false;
         }
         i += 1;
+    }
+    if !checker.check_camera_present() {
+        checker.handle_error();
+        return false;
     }
     return true;
 }
