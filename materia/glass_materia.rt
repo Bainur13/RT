@@ -1,0 +1,41 @@
+materia {
+    color 230,230,230
+    ambient 0.15
+    specular 0.1
+    shininess 20
+    pattern 230,230,230 40,40,40 0,0,0 1 Square
+}
+
+materia {
+    color 0,0,0
+    ambient 0.0
+    specular 1.0
+    shininess 200
+    transparency 1.0
+    refractive_index 1.5
+    reflective 0.9
+}
+
+materia {
+    color 255,40,40
+    ambient 0.1
+    specular 0.6
+    shininess 100
+}
+
+materia {
+    color 40,90,255
+    ambient 0.1
+    specular 0.8
+    shininess 150
+    transparency 0.5
+    refractive_index 1.0
+}
+
+materia {
+    color 255,200,0
+    ambient 0.15
+    specular 0.1
+    shininess 20
+    pattern 255,200,0 40,90,200 0,0,0 1 Stripe
+}
