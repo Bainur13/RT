@@ -4,7 +4,6 @@ use crate::maths::tuples::*;
 use crate::shapes::object::*;
 use crate::shapes::cube::*;
 use core::panic;
-use std::f32::INFINITY;
 
 pub struct BoundingBox {
     pub min: Tuple,
@@ -14,8 +13,8 @@ pub struct BoundingBox {
 impl BoundingBox {
     pub fn new() -> Self {
         Self {
-            min: point(INFINITY, INFINITY, INFINITY),
-            max: point(-INFINITY, -INFINITY, -INFINITY),
+            min: point(f32::INFINITY, f32::INFINITY, f32::INFINITY),
+            max: point(-f32::INFINITY, -f32::INFINITY, -f32::INFINITY),
         }
     }
 
@@ -95,8 +94,8 @@ pub fn bound_of(obj: &Object) -> BoundingBox {
     let coord: (Tuple, Tuple) = match obj {
         Object::Sphere(_s) => (point(-1., -1., -1.), point(1., 1., 1.)),
         Object::Plane(_p) => (
-            point(-INFINITY, 0., -INFINITY),
-            point(INFINITY, 0., INFINITY),
+            point(-f32::INFINITY, 0., -f32::INFINITY),
+            point(f32::INFINITY, 0., f32::INFINITY),
         ),
         Object::Cube(_cu) => (point(-1., -1., -1.), point(1., 1., 1.)),
         Object::Cylinder(cy) => (point(-1., cy.min, -1.), point(1., cy.max, 1.)),

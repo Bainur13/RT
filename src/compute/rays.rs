@@ -6,7 +6,6 @@ use crate::maths::tuples::*;
 use crate::shapes::object::*;
 use crate::shapes::world::*;
 
-use std::f32::EPSILON;
 use std::vec;
 
 #[derive(Debug)]
@@ -61,7 +60,7 @@ impl Ray {
 
     pub fn discrim_cylinder(&self, radius: f32) -> Option<Discriminant> {
         let a = self.direction.x.powf(2.) + self.direction.z.powf(2.);
-        if a < EPSILON {
+        if a < f32::EPSILON {
             return None;
         }
         let b = 2. * self.origin.x * self.direction.x + 2. * self.origin.z * self.direction.z;
@@ -83,7 +82,7 @@ impl Ray {
         let b = 2. * self.origin.x * self.direction.x - 2. * self.origin.y * self.direction.y
             + 2. * self.origin.z * self.direction.z;
 
-        if a.abs() < EPSILON && b.abs() < EPSILON {
+        if a.abs() < f32::EPSILON && b.abs() < f32::EPSILON {
             return None;
         }
         let c = self.origin.x.powf(2.) - self.origin.y.powf(2.) + self.origin.z.powf(2.);

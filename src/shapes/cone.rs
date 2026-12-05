@@ -1,4 +1,3 @@
-use std::f32::INFINITY;
 
 use crate::EPSILON;
 use crate::compute::comp::*;
@@ -26,8 +25,8 @@ impl Cone {
         Self {
             mat: Matrix::identity(),
             materia: Materia::default(),
-            min: -INFINITY,
-            max: INFINITY,
+            min: -f32::INFINITY,
+            max: f32::INFINITY,
             closed: false,
             radius: 1.,
         }
