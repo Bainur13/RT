@@ -106,7 +106,12 @@ impl Camera {
 
 pub fn view_transform(from: Tuple, to: Tuple, up: Tuple) -> Matrix {
     let forward = normalize(&(&to - &from));
-    let upn = normalize(&up);
+    let mut upn = normalize(&up);
+    // Looking straight up or down: forward is parallel to up and the cross product is null,
+    // which would make the matrix singular. Pick another up vector in that case.
+    if magnitude(&cross(&forward, &upn)) < 1e-6 {
+        upn = vector(0., 0., 1.);
+    }
     let left = cross(&forward, &upn);
     let true_up = cross(&left, &forward);
 
