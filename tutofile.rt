@@ -33,3 +33,64 @@
 # Cube = cu coord(f32, f32, f32) orientation(0.0 to 1.0, 0.0 to 1.0, 0.0 to 1.0) scale(0.1 to 100.0) materia(id) | example : "cu 0,0,0 0,0,0 2.0 1"
 # Triangle = tr coord_p1(f32, f32, f32) coord_p2(f32, f32, f32) coord_p3(f32, f32, f32) materia(id) | example : "cu 0,0,0 0,0,0 5 1"
 
+
+# Build
+# bash minilibx.sh
+# cargo build --release
+#
+# Usage : ./target/release/rt <scene.rt> <materia.rt>
+# Keys : Esc quit | S save image (PPM) | F sepia filter on/off
+#
+# Checks
+# cat author
+# cargo clippy
+# cargo fmt --check
+#
+# Subject images 1, 2 and 3
+# ./target/release/rt scenes/subject_fig1.rt materia/subject_materia.rt
+# ./target/release/rt scenes/subject_fig2.rt materia/subject_materia.rt
+# ./target/release/rt scenes/multiple_shadows.rt materia/multiple_shadows_materia.rt
+# ./target/release/rt scenes/translate_42.rt materia/subject_materia.rt
+#
+# Objects
+# ./target/release/rt scenes/basic_shapes1.rt materia/basic_materia.rt
+# ./target/release/rt scenes/basic_shapes2.rt materia/basic_materia.rt
+# ./target/release/rt scenes/basic_shapes3.rt materia/basic_materia.rt
+# ./target/release/rt scenes/multi_object.rt materia/basic_materia.rt
+# ./target/release/rt scenes/multi_object2.rt materia/basic_materia.rt
+# ./target/release/rt scenes/cones.rt materia/basic_materia.rt
+# ./target/release/rt scenes/cones_test.rt materia/basic_materia.rt
+# ./target/release/rt scenes/translation_rot1.rt materia/basic_materia.rt
+#
+# Camera
+# ./target/release/rt scenes/camera_x.rt materia/basic_materia.rt
+# ./target/release/rt scenes/camera_y.rt materia/basic_materia.rt
+# ./target/release/rt scenes/camera_z.rt materia/basic_materia.rt
+# ./target/release/rt scenes/camera_zyx.rt materia/basic_materia.rt
+#
+# Lights
+# ./target/release/rt scenes/brightness1.rt materia/basic_materia.rt
+# ./target/release/rt scenes/brightness2.rt materia/basic_materia.rt
+# ./target/release/rt scenes/brightness3.rt materia/basic_materia.rt
+# ./target/release/rt scenes/colored_spot.rt materia/basic_materia.rt
+# ./target/release/rt scenes/multi_spot.rt materia/basic_materia.rt
+#
+# Patterns, reflection, transparency
+# ./target/release/rt scenes/patterns.rt materia/pattern_materia.rt
+# ./target/release/rt scenes/reflect.rt materia/rrt_materia.rt
+# ./target/release/rt scenes/glass.rt materia/glass_materia.rt
+# ls screenshot_*
+#
+# Error handling
+# ./target/release/rt scenes/bad_content.rt materia/basic_materia.rt
+# ./target/release/rt scenes/bad_multiple.rt materia/basic_materia.rt
+# ./target/release/rt scenes/empty_scene.rt materia/basic_materia.rt
+# ./target/release/rt scenes/bad_name_scene materia/basic_materia.rt
+# ./target/release/rt scenes/basic_shapes1.rt materia/no_materia.rt
+# ./target/release/rt scenes/basic_shapes1.rt materia/bad_content_materia.rt
+# ./target/release/rt scenes/basic_shapes1.rt
+# mkdir x.rt && ./target/release/rt x.rt materia/basic_materia.rt
+# rmdir x.rt
+#
+# Full scene
+# ./target/release/rt scenes/house.rt materia/house_materia.rt
